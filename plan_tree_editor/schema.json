@@ -15,44 +15,44 @@
   "BehaviourEnum": {
     "ENUM": {
       "0": {
-        "DefaultBehaviour": {
-          "NEWTYPE": {
-            "TYPENAME": "DefaultBehaviour"
-          }
-        }
-      },
-      "1": {
-        "EvaluateStatus": {
-          "NEWTYPE": {
-            "TYPENAME": "EvaluateStatus"
-          }
-        }
-      },
-      "2": {
         "AllSuccessStatus": {
           "NEWTYPE": {
             "TYPENAME": "AllSuccessStatus"
           }
         }
       },
-      "3": {
+      "1": {
         "AnySuccessStatus": {
           "NEWTYPE": {
             "TYPENAME": "AnySuccessStatus"
           }
         }
       },
-      "4": {
+      "2": {
+        "EvaluateStatus": {
+          "NEWTYPE": {
+            "TYPENAME": "EvaluateStatus"
+          }
+        }
+      },
+      "3": {
         "ModifyStatus": {
           "NEWTYPE": {
             "TYPENAME": "ModifyStatus"
           }
         }
       },
-      "5": {
+      "4": {
         "MultiBehaviour": {
           "NEWTYPE": {
             "TYPENAME": "MultiBehaviour"
+          }
+        }
+      },
+      "5": {
+        "RepeatBehaviour": {
+          "NEWTYPE": {
+            "TYPENAME": "RepeatBehaviour"
           }
         }
       },
@@ -76,31 +76,9 @@
             "TYPENAME": "MaxUtilBehaviour"
           }
         }
-      },
-      "9": {
-        "RepeatBehaviour": {
-          "NEWTYPE": {
-            "TYPENAME": "RepeatBehaviour"
-          }
-        }
-      },
-      "10": {
-        "RunCountBehaviour": {
-          "NEWTYPE": {
-            "TYPENAME": "RunCountBehaviour"
-          }
-        }
-      },
-      "11": {
-        "SetStatusBehaviour": {
-          "NEWTYPE": {
-            "TYPENAME": "SetStatusBehaviour"
-          }
-        }
       }
     }
   },
-  "DefaultBehaviour": "UNITSTRUCT",
   "EvaluateStatus": {
     "TUPLESTRUCT": [
       {
@@ -265,14 +243,16 @@
       },
       {
         "condition": {
-          "TYPENAME": "PredicateEnum"
+          "OPTION": {
+            "TYPENAME": "PredicateEnum"
+          }
         }
       },
       {
-        "retry": "BOOL"
+        "iterations": "U64"
       },
       {
-        "iterations": "U64"
+        "stop_value": "BOOL"
       },
       {
         "count_down": "U64"
@@ -284,27 +264,9 @@
       }
     ]
   },
-  "RunCountBehaviour": {
-    "STRUCT": [
-      {
-        "entry_count": "U32"
-      },
-      {
-        "exit_count": "U32"
-      },
-      {
-        "run_count": "U32"
-      }
-    ]
-  },
   "SequenceBehaviour": {
     "NEWTYPESTRUCT": {
       "SEQ": "STR"
-    }
-  },
-  "SetStatusBehaviour": {
-    "NEWTYPESTRUCT": {
-      "OPTION": "BOOL"
     }
   },
   "True": "UNITSTRUCT",

@@ -254,6 +254,9 @@ impl<C: Config> Behaviour<C> for SequenceBehaviour {
     fn status(&self, plan: &Plan<C>) -> Option<bool> {
         AllSuccessStatus.status(plan)
     }
+    fn on_entry(&mut self, plan: &mut Plan<C>) {
+        reset_visited(plan, &mut self.0);
+    }
     fn on_prepare(&mut self, plan: &mut Plan<C>) {
         check_visited_status_and_jump(plan, &mut self.0, false);
     }
@@ -278,8 +281,18 @@ impl<C: Config> Behaviour<C> for FallbackBehaviour {
     fn status(&self, plan: &Plan<C>) -> Option<bool> {
         AnySuccessStatus.status(plan)
     }
+    fn on_entry(&mut self, plan: &mut Plan<C>) {
+        reset_visited(plan, &mut self.0);
+    }
     fn on_prepare(&mut self, plan: &mut Plan<C>) {
         check_visited_status_and_jump(plan, &mut self.0, true);
+    }
+}
+
+fn reset_visited<C: Config>(plan: &Plan<C>, visited: &mut Vec<String>) {
+    visited.clear();
+    if let Some(first) = plan.plans.iter().find(|p| p.active() || p.autostart) {
+        visited.push(first.name().clone());
     }
 }
 
@@ -360,7 +373,13 @@ pub fn max_utility<C: Config>(plans: &[Plan<C>]) -> Option<(&Plan<C>, f64)> {
             .iter()
             .map(|plan| plan.utility())
             .enumerate()
-            .fold((0, f64::NAN), |max, x| if max.1 > x.1 { max } else { x });
+            .fold((0, f64::NAN), |max, x| {
+                if max.1.is_nan() || x.1 >= max.1 {
+                    x
+                } else {
+                    max
+                }
+            });
         Some((&plans[pos], utility))
     }
 }

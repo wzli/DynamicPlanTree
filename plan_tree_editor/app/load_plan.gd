@@ -30,16 +30,19 @@ func reset():
 
 
 func verify(plan):
-	if not plan.has("name"):
-		Global.error_msg("Plan has no name.")
+	if typeof(plan) != TYPE_DICTIONARY:
+		Global.error_msg("Plan must be a JSON object.")
+		return false
+	if not plan.has("name") or typeof(plan["name"]) != TYPE_STRING:
+		Global.error_msg("Plan has no valid name.")
 		return false
 	if not plan.has("behaviour"):
 		Global.error_msg(plan["name"] + " plan has no behaviour.")
 		return false
-	if not plan.has("transitions"):
+	if not plan.has("transitions") or typeof(plan["transitions"]) != TYPE_ARRAY:
 		Global.error_msg(plan["name"] + " plan has no transitions vector.")
 		return false
-	if not plan.has("plans"):
+	if not plan.has("plans") or typeof(plan["plans"]) != TYPE_ARRAY:
 		Global.error_msg(plan["name"] + " plan has no plans vector.")
 		return false
 	for child in plan["plans"]:

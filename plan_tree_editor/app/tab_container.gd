@@ -17,6 +17,7 @@ func _on_Tree_open_plan(plan):
 
 
 func _on_CloseTabButton_pressed():
-	var tab := get_child(current_tab)
-	if tab:
-		tab.queue_free()
+	if get_child_count() > 0:
+		var tab := get_child(current_tab)
+		if tab:
+			tab.queue_free()
