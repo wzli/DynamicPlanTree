@@ -18,6 +18,8 @@ func _confirmed():
 	var schema = parsed.result
 	if parsed.error:
 		Global.error_msg(parsed.error_string + " at line " + String(parsed.error_line))
+	elif typeof(schema) != TYPE_DICTIONARY:
+		Global.error_msg("Schema must be a JSON object.")
 	elif not schema.has("BehaviourEnum"):
 		Global.error_msg("Missing behaviours schema.")
 	elif not schema.has("PredicateEnum"):

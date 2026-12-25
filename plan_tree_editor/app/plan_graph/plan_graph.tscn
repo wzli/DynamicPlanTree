@@ -13,7 +13,7 @@ script = ExtResource( 1 )
 margin_right = 20.0
 margin_bottom = 20.0
 custom_constants/vseparation = 10
-items = [ "New Plan", null, 0, false, false, 0, 0, null, "", false, "New Transition", null, 0, false, false, 1, 0, null, "", false ]
+items = [ "New Plan", null, 0, false, false, 0, 0, null, "", false, "New Transition", null, 0, false, true, 1, 0, null, "", false ]
 script = ExtResource( 2 )
 
 [connection signal="connection_request" from="." to="." method="_connection_request"]

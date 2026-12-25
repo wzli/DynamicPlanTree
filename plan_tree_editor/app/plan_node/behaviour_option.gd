@@ -6,15 +6,14 @@ func _ready():
 
 
 func set_behaviour(name):
-	var behaviours = Global.schema["BehaviourEnum"]["ENUM"]
-	for idx in behaviours:
-		for found_name in behaviours[idx]:
-			if name == found_name:
-				select(int(idx))
+	for i in get_item_count():
+		if get_item_text(i) == name:
+			select(i)
+			return
 
 
 func update_schema():
-	var prev_selected = get_item_text(selected)
+	var prev_selected = get_item_text(selected) if selected >= 0 else ""
 	var behaviours = Global.schema["BehaviourEnum"]["ENUM"]
 	clear()
 	for behaviour in behaviours.values():
@@ -22,5 +21,5 @@ func update_schema():
 			add_item(name)
 			if name == prev_selected:
 				select(get_item_count() - 1)
-	if get_selected_id() == -1:
+	if selected == -1 and get_item_count() > 0:
 		select(0)

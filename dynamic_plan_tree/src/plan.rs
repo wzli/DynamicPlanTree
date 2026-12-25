@@ -51,12 +51,25 @@ pub struct Plan<C: Config> {
     pub behaviour: Option<Box<C::Behaviour>>,
     /// List of transition conditions between sets of subplans.
     pub transitions: Vec<Transition<C::Predicate>>,
-    /// Contains instances of subplans recursively.
+    /// Contains instances of subplans recursively. Must be kept sorted by name if mutated directly.
+    #[cfg_attr(feature = "serde", serde(deserialize_with = "deserialize_sorted_plans"))]
     pub plans: Vec<Self>,
     /// Storage for arbitrary serializable data.
     pub data: HashMap<String, serde_value::Value>,
     #[cfg_attr(feature = "serde", serde(skip, default = "Span::none"))]
     span: Span,
+}
+
+#[cfg(feature = "serde")]
+fn deserialize_sorted_plans<'de, D, C>(deserializer: D) -> Result<Vec<Plan<C>>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    C: Config,
+    Plan<C>: Deserialize<'de>,
+{
+    let mut plans = Vec::<Plan<C>>::deserialize(deserializer)?;
+    plans.sort_by(|a, b| a.name.cmp(&b.name));
+    Ok(plans)
 }
 
 impl<C: Config> Plan<C> {
@@ -203,6 +216,11 @@ impl<C: Config> Plan<C> {
         // enter plan if not already
         self.enter(None);
 
+        // skip plan if exited during entry
+        if !self.active() {
+            return;
+        }
+
         // get active set of plans
         use std::collections::HashSet;
         let active_plans = self
@@ -258,6 +276,10 @@ impl<C: Config> Plan<C> {
         if self.run_countdown == 0 {
             // run the behaviour of this plan
             self.call(|behaviour, plan| behaviour.on_run(plan), "run");
+            // skip countdown if exited during run
+            if !self.active() {
+                return;
+            }
             self.run_countdown = self.run_interval;
         }
         // ok to countdown without active check because plan must be active by this point
@@ -311,6 +333,10 @@ impl<C: Config> Plan<C> {
         // trigger on_entry() for self
         self.run_countdown = 0;
         self.call(|behaviour, plan| behaviour.on_entry(plan), "entry");
+        // skip autostart children if exited during entry
+        if !self.active() {
+            return false;
+        }
         // recursively enter all autostart child plans
         let i = self
             .plans
@@ -345,9 +371,9 @@ impl<C: Config> Plan<C> {
         });
         // trigger on_exit() for self
         if !exclude_self {
-            self.call(|behaviour, plan| behaviour.on_exit(plan), "exit");
             self.run_countdown = u32::MAX;
             self.span = Span::none();
+            self.call(|behaviour, plan| behaviour.on_exit(plan), "exit");
         }
         true
     }
@@ -356,9 +382,21 @@ impl<C: Config> Plan<C> {
     fn call(&mut self, f: impl FnOnce(&mut Box<C::Behaviour>, &mut Self), name: &str) {
         let mut behaviour = std::mem::take(&mut self.behaviour);
         if let Some(b) = &mut behaviour {
-            let _span = debug_span!(parent: &self.span, "call", func=%name).entered();
-            f(b, self);
-            self.behaviour = behaviour;
+            let was_active = self.active();
+            let res = {
+                let _span = debug_span!(parent: &self.span, "call", func=%name).entered();
+                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(b, self)))
+            };
+            if res.is_ok() && was_active && !self.active() && self.behaviour.is_none() {
+                let _span = debug_span!(parent: &self.span, "call", func="exit").entered();
+                b.on_exit(self);
+            }
+            if self.behaviour.is_none() {
+                self.behaviour = behaviour;
+            }
+            if let Err(err) = res {
+                std::panic::resume_unwind(err);
+            }
         }
     }
 }
@@ -367,6 +405,8 @@ impl<C: Config> Plan<C> {
 impl<C: Config> Drop for Plan<C> {
     fn drop(&mut self) {
         if self.active() {
+            self.run_countdown = u32::MAX;
+            self.span = Span::none();
             self.call(|behaviour, plan| behaviour.on_exit(plan), "exit");
         }
     }

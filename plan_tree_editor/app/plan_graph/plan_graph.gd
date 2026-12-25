@@ -15,6 +15,7 @@ func _connection_request(from, from_port, to, to_port):
 
 
 func _on_GraphPopup_id_pressed(id):
-	var node = PlanNode.instance()
-	node.offset = (get_global_mouse_position() - get_global_position() + scroll_offset) / zoom
-	add_child(node)
+	if id == 0:
+		var node = PlanNode.instance()
+		node.offset = (get_global_mouse_position() - get_global_position() + scroll_offset) / zoom
+		add_child(node)

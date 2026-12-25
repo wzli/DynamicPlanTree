@@ -38,4 +38,5 @@ func update_plan_tree():
 	if tabs.get_child_count():
 		for tab in tabs.get_children():
 			tabs.remove_child(tab)
+			tab.queue_free()
 	create_tree(create_item(), Global.plan_tree)

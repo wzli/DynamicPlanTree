@@ -13,7 +13,7 @@ pub fn enum_cast_derive(input: TokenStream) -> TokenStream {
                 .variants
                 .iter()
                 .map(|x| match &x.fields {
-                    Fields::Unnamed(x) => x.unnamed.iter().next().unwrap(),
+                    Fields::Unnamed(x) if x.unnamed.len() == 1 => &x.unnamed[0].ty,
                     _ => panic!("Only newtype variants are supported."),
                 })
                 .collect::<Vec<_>>();
